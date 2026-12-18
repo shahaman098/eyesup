@@ -14,7 +14,7 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 app = FastAPI(
     title="Campus FAQ Router",
-    description="Mock AI routing for campus society questions (ForgeHacks Dec 2026).",
+    description="Accessible campus society FAQ routing demo for AccessED Hacks 2026.",
     version="0.1.0",
 )
 

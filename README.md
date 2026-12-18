@@ -1,6 +1,6 @@
-# Campus FAQ Router
+# Campus FAQ Router (AccessED Hacks)
 
-Hack4Service AcessHack — student AI hackathon demo.
+**AccessED Hacks 2026** — accessibility-first campus support routing (online, Devpost).
 
 ## Problem
 
