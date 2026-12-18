@@ -1,0 +1,1 @@
+"""Campus FAQ Router — ForgeHacks December 2026 demo."""
