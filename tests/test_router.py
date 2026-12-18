@@ -36,3 +36,12 @@ def test_api_ask() -> None:
 
 def test_health() -> None:
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_index_accessibility_markers() -> None:
+    res = client.get("/")
+    assert res.status_code == 200
+    html = res.text
+    assert 'aria-live="polite"' in html
+    assert "<main>" in html
+    assert 'for="q"' in html
