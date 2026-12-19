@@ -14,7 +14,7 @@ Before you start: open the link in Chrome, wait until the lesson says its action
 | 1:15 | Click **Go to the lesson**. Point at the timeline, then switch between the three modes | "Pausing at every caption means 13 stops. EyesUp stops 5 times, each before an action. It adds 14 seconds." |
 | 1:45 | Scroll to **Own video**. Open a Wikimedia tutorial | "It works on real videos. Load your own video and caption file; they stay on your device." |
 | 2:05 | Open **For teachers** | "A teacher can adjust the pauses, then save the list, the captions or a new copy of the video." |
-| 2:20 | Back to the top | "We checked 14 public tutorials. Every one had this clash. EyesUp gives the time back." |
+| 2:20 | Back to the top | "We checked 14 public tutorials. Every one had this clash. EyesUp adds a little time, only where the clash is." |
 
 ## If a judge asks
 

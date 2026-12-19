@@ -43,6 +43,7 @@ The page was also opened and tested in headless Chromium through Playwright at 1
 - Clip 2 analysis starting in the background while clip 1 plays, and clip 2 starting at once when clip 1 answers are submitted.
 - All three lesson modes and their notes, the timeline positions against the engine at 1280 px and 320 px, live figures, the computed sentence, and the collapsed teachers disclosure with keyboard Enter and Space.
 - Hold editing, pause list save and open, mismatch warning, invalid file error, re-timed captions download, re-timed copy recording, own video loading, Wikimedia tutorial loading, keyboard shortcuts, and saved settings with Reset.
+- An axe-core scan (WCAG 2.2 A and AA rules) of the page on desktop, on the Try it results and at 390 px: no violations after two fixes (a label on the timeline holds, and keeping the page's h1 for screen readers during Try it).
 - Layout checks that picture, hold label, caption strip and play button fit in the window together, no sideways scrolling, and reduced-motion scrolling without smooth animation.
 
 ## How the clips were made
@@ -70,7 +71,7 @@ The captions are WebVTT timed at a normal speaking rate of 150 words a minute. `
 
 ## Built during the event
 
-Everything in this folder was made during AccessED Hacks 2026: the page (`index.html`, `css/`, `js/`), the engine and its tests, the lesson clips and their captions (`tools/`, `media/`), and the public video measurement (`evidence/`). No code from before the event is used.
+Everything in this folder was made on 18 and 19 December 2026, during AccessED Hacks 2026: the page (`index.html`, `css/`, `js/`), the engine and its tests, the lesson clips and their captions (`tools/`, `media/`), and the public video measurement (`evidence/`). No code from before the event is used.
 
 Not made by us: the three Wikimedia Commons tutorials (loaded only when clicked), the 2014 study and the W3C requirements quoted on the page (see Credits). The older "Campus FAQ Router" code in the parent folder of this repository is not part of this entry.
 

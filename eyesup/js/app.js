@@ -1157,6 +1157,7 @@
       var widthPct = clamp(sec / duration * 100, 2, 100);
       var leftPct = clamp(at / duration * 100, 0, Math.max(0, 100 - widthPct));
       var bar = el('div', 'tl-bar tl-hold' + (h.enabled === false ? ' is-off' : ''));
+      bar.setAttribute('role', 'img');
       bar.setAttribute('aria-label', (h.enabled === false ? 'Hold off' : 'Hold') + ' at ' + fmtHoldTime(at) + ' for ' + fmt1(sec) + ': ' + (h.reason || 'hold'));
       bar.style.left = leftPct + '%';
       bar.style.width = widthPct + '%';

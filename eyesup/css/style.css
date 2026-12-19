@@ -232,7 +232,7 @@ main:focus {
 
 /* While Try it is running, show only the try-it area and controls needed. */
 .try-running .site-header,
-.try-running .hero,
+.try-running .hero > .lede,
 .try-running #try-controls,
 .try-running #try-area > h2,
 .try-running #try-area > .lede,
@@ -245,6 +245,19 @@ main:focus {
 
 .try-running {
   padding-bottom: 40vh;
+}
+
+/* Keep the page's h1 for screen readers while Try it runs, but take it off screen. */
+.try-running .hero h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 #try-exit-questions {
@@ -1551,4 +1564,10 @@ details.transcript summary {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+.try-running .hero {
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
