@@ -29,8 +29,8 @@ WIDTH, HEIGHT = 1280, 720
 CLIP_ORDER = ["lesson", "try-a", "try-b"]
 
 # The default browser path in the build environment; override with $CHROMIUM.
-DEFAULT_CHROMIUM = (
-    "/Users/efi/Library/Caches/ms-playwright/chromium_headless_shell-1259/"
+DEFAULT_CHROMIUM = os.path.expanduser(
+    "~/Library/Caches/ms-playwright/chromium_headless_shell-1259/"
     "chrome-headless-shell-mac-arm64/chrome-headless-shell"
 )
 

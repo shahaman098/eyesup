@@ -24,7 +24,7 @@ EyesUp finds the moments where reading and watching clash. It holds the picture 
 
 ## Before and after
 
-**Before.** In the built-in balance lesson, caption 3 appears at 12.5 s: "To keep it level, take the same number of blocks off both sides." The blocks start lifting at 12.8 s, while the learner is still reading. Across the lesson, reading and on-screen change overlap for 9.3 seconds. Pausing at every caption stops 13 times, and the action has already played at each stop.
+**Before.** In the built-in balance lesson, caption 3 appears at 12.5 s: "To keep it level, take the same number of blocks off both sides." The blocks start lifting at 12.8 s, while the learner is still reading. Across the lesson, reading and on-screen change overlap for 9.3 seconds. Pausing at every caption stops 13 times, and at the stops that follow an action, the action has already played.
 
 **After.** EyesUp holds the picture at 12.8 s, just before the blocks move. The caption stays under the picture and its words highlight while the learner reads. Just before playing again, the area that is about to change is outlined. Across the lesson, EyesUp stops 5 times instead of 13, each time before the action, and the modelled overlap falls to 0 seconds. It adds 14 seconds to a 70-second lesson. These figures are computed live on the page and change with the reading speed.
 
@@ -32,7 +32,7 @@ We don't claim this improves learning. It removes a timing clash we can measure.
 
 ## How to run it
 
-Open https://eyesup.vercel.app in a current browser. To run it locally: download the source, run `python3 -m http.server 8000` in the `eyesup` folder, and open http://localhost:8000/. Tests: `node --test`.
+Open https://eyesup.vercel.app in a current browser. To run it locally: download the source (SOURCE LINK), run `python3 -m http.server 8000` in the `eyesup` folder, and open http://localhost:8000/. Tests: `node --test`.
 
 The lesson analysis takes about 15 seconds on first load. The page shows its progress while it runs.
 
@@ -44,10 +44,16 @@ The lesson clips are our own: a deterministic animated stage rendered frame by f
 
 ## How we tested it
 
-- 36 automated tests of the engine: caption parsing (WebVTT and SRT), hold planning, overlapping and back-to-back captions, and a check that every hold lands at or before its action.
-- The live site in headless Chromium through Playwright: Try it from start to finish, all three playback modes, own video, a Wikimedia tutorial, pause lists, re-timed captions and copy, keyboard shortcuts and saved settings. No console errors.
-- An axe-core accessibility scan (WCAG 2.2 A and AA rules) on desktop, on the Try it results and at 390 px wide: no violations after we fixed two it found.
-- No sideways scrolling at 390 px and 320 px. Full keyboard use with visible focus. Reduced motion respected. Captions sit below the picture, never over it, at an adjustable size. Each clip has a transcript.
+Checked on the deployed site, 19 December 2026, in headless Chromium through Playwright:
+- Try it from start to finish, the lesson in EyesUp mode up to a hold, and a Wikimedia tutorial loaded under the site's security policy. No console errors.
+- An axe-core accessibility scan (WCAG 2.2 A and AA rules) on desktop, on the Try it results and at 390 px wide. It found two issues, which we fixed: a label on the timeline holds, and keeping the page heading for screen readers during Try it.
+- No sideways scrolling at 390 px.
+
+Checked during the build, on a local server:
+- 36 automated engine tests: caption parsing (WebVTT and SRT), hold planning, overlapping and back-to-back captions, and a check that every hold lands at or before its action.
+- All three playback modes, own video, pause lists, re-timed captions and copy, keyboard shortcuts and saved settings, at 1280, 390 and 320 px wide, with reduced motion.
+
+By design: full keyboard use with visible focus, captions below the picture at an adjustable size, a transcript for each clip, and nothing shown by colour alone.
 
 What we have not tested: no deaf student, and no screen-reader user, has tried EyesUp yet. We have not tested in Safari or Firefox.
 

@@ -88,7 +88,7 @@ Not made by us: the three Wikimedia Commons tutorials (loaded only when clicked)
 
 ## AI assistance
 
-The app was built by DeepSeek V4.1 Flash through OpenCode. Claude wrote `BRIEF.md`, `evidence/measure_public_videos.py` and `evidence/public-videos.json`, and tested the result. The fixes listed in `FIXES.md` were then applied and tested in headless Chromium through Playwright.
+The app was built by DeepSeek V4.1 Flash through OpenCode. Claude wrote `BRIEF.md`, `evidence/measure_public_videos.py` and `evidence/public-videos.json`, and tested the result. The fixes listed in `FIXES.md` were then applied and tested in headless Chromium through Playwright. Claude later fixed two accessibility findings from an axe-core scan (a role on the timeline holds, and keeping the page's h1 for screen readers during Try it), added link preview tags and `og.png`, and helped edit the Devpost write-up.
 
 ## Limits
 
