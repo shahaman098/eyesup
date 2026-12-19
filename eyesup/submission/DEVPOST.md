@@ -4,6 +4,8 @@
 
 **Live demo:** https://eyesup.vercel.app (no account, no install; the one-minute test is at the top)
 
+**Source:** https://github.com/shahaman098/eyesup
+
 **Learner, task, barrier:** A deaf student wants to follow a captioned maths lesson step by step, but has to read the caption and watch the blocks move at the same moment, so they miss a step.
 
 ## Inspiration
@@ -32,7 +34,7 @@ We don't claim this improves learning. It removes a timing clash we can measure.
 
 ## How to run it
 
-Open https://eyesup.vercel.app in a current browser. To run it locally: download the source (SOURCE LINK), run `python3 -m http.server 8000` in the `eyesup` folder, and open http://localhost:8000/. Tests: `node --test`.
+Open https://eyesup.vercel.app in a current browser. To run it locally: download the source from https://github.com/shahaman098/eyesup, run `python3 -m http.server 8000` in the `eyesup` folder, and open http://localhost:8000/. Tests: `node --test`.
 
 The lesson analysis takes about 15 seconds on first load. The page shows its progress while it runs.
 
