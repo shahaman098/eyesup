@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EyesUp lesson stage</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #f5f2ea; }
+  #stage { width: 1280px; height: 720px; overflow: hidden; }
+  #stage svg { display: block; width: 1280px; height: 720px; }
+  #previewBar { display: none; position: fixed; left: 12px; right: 12px; bottom: 12px;
+    align-items: center; gap: 10px; padding: 8px 12px; background: #ffffff; color: #16212b;
+    border: 2px solid #16212b; border-radius: 10px; font: 15px/1.2 system-ui, sans-serif; }
+  #previewBar.on { display: flex; }
+  #previewBar input[type=range] { flex: 1; }
+  #previewBar button, #previewBar select { font: inherit; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="A level balance holding x boxes and unit blocks"></div>
+<div id="previewBar">
+  <select id="pvClip"><option value="lesson">lesson</option><option value="try-a">try-a</option><option value="try-b">try-b</option></select>
+  <button id="pvPlay" type="button">Play</button>
+  <input id="pvSeek" type="range" min="0" max="70" step="0.04" value="0" aria-label="Time">
+  <span id="pvTime">0.00</span>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- geometry
+  const W = 1280, H = 720;
+  const C_L = 300, C_R = 980;
+  const PIVOT_X = 640, BEAM_Y = 112;
+  const PAN_Y = 356, PAN_HALF = 266, PAN_BOTTOM = 396;
+  const FLOOR_Y = 578;
+  const XW = 100, BW = 48, GAP = 8, ST_GAP = 12, PITCH = BW + GAP;
+
+  const C = {
+    bg: '#f5f2ea', ink: '#16212b',
+    metal: '#64748b', metalLight: '#94a3b8', floor: '#c9c3b6', tray: '#dce5ef',
+    box: '#1e4f91', boxEdge: '#12335f',
+    block: '#f0b24a', blockEdge: '#96620f',
+    hand: '#1c2833'
+  };
+
+  // ---------------------------------------------------------------- clips
+  // One caption per step. Each step that moves the picture carries its action
+  // times. Times are hand-set from the captions at 150 words a minute.
+  const CLIP_DEFS = {
+    lesson: {
+      duration: 70.0,
+      problems: [
+        { k: 2, c: 4, R: 12, TG: 1.4, firstSide: 'left', labelEq: '2x + 4 = 12', eqAfterRemove: '2x = 8', eqEnd: 'x = 4' },
+        { k: 3, c: 2, R: 17, TG: 1.2, firstSide: 'left', labelEq: '3x + 2 = 17', eqAfterRemove: '3x = 15', eqEnd: 'x = 5' }
+      ],
+      steps: [
+        { kind: 'static', problem: 0, cue: [0.3, 5.9], text: "This balance is level. Each box marked x has the same unknown weight." },
+        { kind: 'static', problem: 0, cue: [6.2, 12.2], text: "Whatever we do to one side, we must also do to the other side." },
+        { kind: 'remove', problem: 0, cue: [12.5, 18.1], text: "To keep it level, take the same number of blocks off both sides.",
+          action: { start: 12.8, end: 14.2, what: "Lift the 4 unit blocks off the left pan together, then the 4 unit blocks off the right pan, and remove them." } },
+        { kind: 'static', problem: 0, cue: [18.4, 23.6], text: "Both sides lost the same amount, so the balance is still level." },
+        { kind: 'split', problem: 0, cue: [23.9, 28.7], text: "Now split the blocks that are left equally between the boxes.",
+          action: { start: 24.2, end: 27.0, what: "Split the 8 blocks left on the right pan into 2 equal groups of 4, one group beside each x box." } },
+        { kind: 'static', problem: 0, cue: [29.0, 34.2], text: "Each box now matches one group of blocks, so x is four." },
+        { kind: 'static', problem: 0, cue: [34.5, 39.3], text: "Splitting the blocks into equal groups shows what one box weighs." },
+        { kind: 'reset', problem: 0, nextProblem: 1, cue: [39.6, 44.4], text: "Here is another balance. Both sides still hold the same weight.",
+          action: { start: 39.9, end: 40.7, what: "Fade to the next example: 3x + 2 = 17." } },
+        { kind: 'remove', problem: 1, cue: [44.7, 49.1], text: "Take the same number of blocks off both sides again.",
+          action: { start: 45.0, end: 46.4, what: "Lift the 2 unit blocks off the left pan together, then the 2 unit blocks off the right pan, and remove them." } },
+        { kind: 'split', problem: 1, cue: [49.4, 54.2], text: "Now split the blocks that are left equally between the boxes.",
+          action: { start: 49.7, end: 53.3, what: "Split the 15 blocks left on the right pan into 3 equal groups of 5, one group beside each x box." } },
+        { kind: 'static', problem: 1, cue: [54.5, 58.9], text: "Each box matches one group, so x is five." },
+        { kind: 'static', problem: 1, cue: [59.2, 64.8], text: "We can check the answer by putting the value of x back in." },
+        { kind: 'static', problem: 1, cue: [65.1, 69.9], text: "That is how we solve an equation: keep the balance level." }
+      ]
+    },
+    'try-a': {
+      duration: 12.8,
+      problems: [
+        { k: 2, c: 3, R: 11, TG: 1.5, firstSide: 'left', labelEq: null, eqAfterRemove: null, eqEnd: null }
+      ],
+      steps: [
+        { kind: 'static', problem: 0, cue: [0.3, 3.9], text: "This level balance holds boxes and unit blocks." },
+        { kind: 'remove', problem: 0, cue: [4.2, 8.2], text: "Take the same number of blocks off both sides.",
+          action: { start: 4.5, end: 5.9, what: "Lift the 3 unit blocks off the left pan together, then the 3 unit blocks off the right pan, and remove them." } },
+        { kind: 'split', problem: 0, cue: [8.3, 12.7], text: "Now split the blocks that are left equally between the boxes.",
+          action: { start: 8.8, end: 11.8, what: "Split the 8 blocks left on the right pan into 2 equal groups of 4, one group beside each x box." } }
+      ]
+    },
+    'try-b': {
+      duration: 12.8,
+      problems: [
+        { k: 2, c: 4, R: 12, TG: 1.5, firstSide: 'right', labelEq: null, eqAfterRemove: null, eqEnd: null }
+      ],
+      steps: [
+        { kind: 'static', problem: 0, cue: [0.3, 3.9], text: "This level balance holds boxes and unit blocks." },
+        { kind: 'remove', problem: 0, cue: [4.2, 8.2], text: "Take the same number of blocks off both sides.",
+          action: { start: 4.5, end: 5.9, what: "Lift the 4 unit blocks off the right pan together, then the 4 unit blocks off the left pan, and remove them." } },
+        { kind: 'split', problem: 0, cue: [8.3, 12.7], text: "Now split the blocks that are left equally between the boxes.",
+          action: { start: 8.8, end: 11.8, what: "Split the 8 blocks left on the right pan into 2 equal groups of 4, one group beside each x box." } }
+      ]
+    }
+  };
+
+  // ---------------------------------------------------------------- helpers
+  function fmt(v) { return (Math.round(v * 1000) / 1000).toString(); }
+  function lerp(a, b, p) { return a + (b - a) * p; }
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
+  function lerpPos(a, b, p) { return { cx: lerp(a.cx, b.cx, p), top: lerp(a.top, b.top, p) }; }
+
+  function leftLayout(k, j) {
+    const n = k + j;
+    const total = n ? k * XW + j * BW + (n - 1) * GAP : 0;
+    let x = C_L - total / 2;
+    const boxes = [], blocks = [];
+    for (let i = 0; i < k; i++) { boxes.push({ cx: x + XW / 2, top: PAN_Y - XW }); x += XW + GAP; }
+    for (let i = 0; i < j; i++) { blocks.push({ cx: x + BW / 2, top: PAN_Y - BW }); x += BW + GAP; }
+    return { boxes: boxes, blocks: blocks };
+  }
+
+  function rightLayout(n) {
+    const gn = Math.ceil(n / 2), un = Math.floor(n / 2);
+    const ground = [], upper = [];
+    for (let i = 0; i < gn; i++) ground.push({ cx: C_R + (i - (gn - 1) / 2) * PITCH, top: PAN_Y - BW, row: 'g' });
+    for (let i = 0; i < un; i++) upper.push({ cx: C_R + (i - (un - 1) / 2) * PITCH, top: PAN_Y - 2 * BW, row: 'u' });
+    return { ground: ground, upper: upper };
+  }
+
+  function stationLayout(prob) {
+    const n = prob.R - prob.c, g = n / prob.k;
+    const sw = XW + ST_GAP + g * BW + (g - 1) * GAP;
+    const gap = prob.k === 1 ? 0 : Math.min(120, (1220 - prob.k * sw) / (prob.k - 1));
+    const total = prob.k * sw + (prob.k - 1) * gap;
+    const start = (W - total) / 2;
+    const out = [];
+    for (let i = 0; i < prob.k; i++) {
+      const left = start + i * (sw + gap);
+      const box = { cx: left + XW / 2, top: FLOOR_Y - XW };
+      const blocks = [];
+      const b0 = left + XW + ST_GAP + BW / 2;
+      for (let j = 0; j < g; j++) blocks.push({ cx: b0 + j * PITCH, top: FLOOR_Y - BW });
+      out.push({ left: left, width: sw, box: box, blocks: blocks });
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------- svg parts
+  function boxSvg(p) {
+    return '<rect x="' + fmt(p.cx - XW / 2) + '" y="' + fmt(p.top) + '" width="' + XW + '" height="' + XW +
+      '" rx="14" fill="' + C.box + '" stroke="' + C.boxEdge + '" stroke-width="4"/>' +
+      '<text x="' + fmt(p.cx) + '" y="' + fmt(p.top + XW / 2 + 3) + '" text-anchor="middle" dominant-baseline="central" ' +
+      'font-family="Georgia, \'Times New Roman\', serif" font-size="60" font-style="italic" font-weight="700" fill="#ffffff">x</text>';
+  }
+
+  function blockSvg(p) {
+    return '<rect x="' + fmt(p.cx - BW / 2) + '" y="' + fmt(p.top) + '" width="' + BW + '" height="' + BW +
+      '" rx="9" fill="' + C.block + '" stroke="' + C.blockEdge + '" stroke-width="4"/>';
+  }
+
+  function gripperSvg(g) {
+    // One wide clamp for the whole group on a pan. It moves as one piece.
+    let minCx = Infinity, maxCx = -Infinity, top = Infinity;
+    for (const t of g.targets) {
+      minCx = Math.min(minCx, t.cx);
+      maxCx = Math.max(maxCx, t.cx);
+      top = Math.min(top, t.top);
+    }
+    const y = top + g.dy;
+    const left = minCx - BW / 2 - 16;
+    const right = maxCx + BW / 2 + 16;
+    const mid = (left + right) / 2;
+    let s = '';
+    s += '<rect x="' + fmt(mid - 26) + '" y="' + fmt(y - 74) + '" width="52" height="26" rx="12" fill="' + C.hand + '"/>';
+    s += '<rect x="' + fmt(left) + '" y="' + fmt(y - 52) + '" width="' + fmt(right - left) + '" height="28" rx="14" fill="' + C.hand + '"/>';
+    s += '<rect x="' + fmt(left - 2) + '" y="' + fmt(y - 32) + '" width="14" height="' + fmt(BW + 48) +
+      '" rx="7" fill="' + C.hand + '"/>';
+    s += '<rect x="' + fmt(right - 12) + '" y="' + fmt(y - 32) + '" width="14" height="' + fmt(BW + 48) +
+      '" rx="7" fill="' + C.hand + '"/>';
+    return s;
+  }
+
+  function equationText(s) {
+    let out = '';
+    for (const ch of s) {
+      if (ch === 'x') out += '<tspan font-style="italic">x</tspan>';
+      else if (ch === '<') out += '&lt;';
+      else if (ch === '&') out += '&amp;';
+      else out += ch;
+    }
+    return out;
+  }
+
+  function badgeSvg(text) {
+    if (!text) return '';
+    return '<g>' +
+      '<rect x="26" y="22" width="290" height="64" rx="16" fill="#ffffff" stroke="' + C.ink + '" stroke-width="3.5"/>' +
+      '<text x="171" y="55" text-anchor="middle" dominant-baseline="central" font-family="Georgia, \'Times New Roman\', serif" ' +
+      'font-size="40" font-weight="700" fill="' + C.ink + '">' + equationText(text) + '</text></g>';
+  }
+
+  function scaffoldSvg() {
+    let s = '';
+    s += '<rect x="48" y="' + FLOOR_Y + '" width="1184" height="5" rx="2.5" fill="' + C.floor + '"/>';
+    s += '<rect x="600" y="' + (FLOOR_Y - 14) + '" width="80" height="14" rx="7" fill="' + C.metal + '"/>';
+    s += '<rect x="627" y="174" width="26" height="' + (FLOOR_Y - 14 - 174) + '" fill="' + C.metalLight + '"/>';
+    s += '<path d="M640 120 L598 178 L682 178 Z" fill="' + C.metal + '" stroke="' + C.metal + '" stroke-width="5" stroke-linejoin="round"/>';
+    for (const c of [C_L, C_R]) {
+      s += '<line x1="' + c + '" y1="' + (BEAM_Y + 14) + '" x2="' + (c - 178) + '" y2="' + (PAN_Y + 1) + '" stroke="' + C.metalLight + '" stroke-width="6" stroke-linecap="round"/>';
+      s += '<line x1="' + c + '" y1="' + (BEAM_Y + 14) + '" x2="' + (c + 178) + '" y2="' + (PAN_Y + 1) + '" stroke="' + C.metalLight + '" stroke-width="6" stroke-linecap="round"/>';
+      s += '<path d="M' + (c - PAN_HALF) + ' ' + PAN_Y + ' L' + (c + PAN_HALF) + ' ' + PAN_Y + ' L' + (c + PAN_HALF - 42) + ' ' + PAN_BOTTOM +
+        ' L' + (c - PAN_HALF + 42) + ' ' + PAN_BOTTOM + ' Z" fill="' + C.tray + '" stroke="' + C.metal + '" stroke-width="5" stroke-linejoin="round"/>';
+      s += '<circle cx="' + c + '" cy="' + BEAM_Y + '" r="9" fill="' + C.metal + '"/>';
+    }
+    s += '<rect x="220" y="' + (BEAM_Y - 14) + '" width="840" height="28" rx="14" fill="' + C.metal + '"/>';
+    s += '<circle cx="' + PIVOT_X + '" cy="' + BEAM_Y + '" r="19" fill="' + C.metalLight + '" stroke="' + C.metal + '" stroke-width="5"/>';
+    s += '<circle cx="' + PIVOT_X + '" cy="' + BEAM_Y + '" r="6" fill="' + C.metal + '"/>';
+    return s;
+  }
+
+  function sceneSvg(desc) {
+    let s = '<rect width="' + W + '" height="' + H + '" fill="' + C.bg + '"/>';
+    s += scaffoldSvg();
+    for (const it of desc.items) s += (it.t === 'x' ? boxSvg(it) : blockSvg(it));
+    if (desc.gripper) s += gripperSvg(desc.gripper);
+    s += badgeSvg(desc.badge);
+    if (desc.overlay && desc.overlay > 0) {
+      s += '<rect width="' + W + '" height="' + H + '" fill="' + C.bg + '" opacity="' + fmt(desc.overlay) + '"/>';
+    }
+    return s;
+  }
+
+  // ---------------------------------------------------------------- states
+  function initial(prob) {
+    const L = leftLayout(prob.k, prob.c);
+    const R = rightLayout(prob.R);
+    const items = [];
+    for (const b of L.boxes) items.push({ t: 'x', cx: b.cx, top: b.top });
+    for (const b of L.blocks) items.push({ t: 'b', cx: b.cx, top: b.top });
+    for (const b of R.ground) items.push({ t: 'b', cx: b.cx, top: b.top });
+    for (const b of R.upper) items.push({ t: 'b', cx: b.cx, top: b.top });
+    return { badge: prob.labelEq, items: items, gripper: null, overlay: 0 };
+  }
+
+  function afterRemove(prob) {
+    const L = leftLayout(prob.k, 0);
+    const R = rightLayout(prob.R - prob.c);
+    const items = [];
+    for (const b of L.boxes) items.push({ t: 'x', cx: b.cx, top: b.top });
+    for (const b of R.ground) items.push({ t: 'b', cx: b.cx, top: b.top });
+    for (const b of R.upper) items.push({ t: 'b', cx: b.cx, top: b.top });
+    return { badge: prob.eqAfterRemove, items: items, gripper: null, overlay: 0 };
+  }
+
+  function finalState(prob) {
+    const st = stationLayout(prob);
+    const items = [];
+    for (const s of st) {
+      items.push({ t: 'x', cx: s.box.cx, top: s.box.top });
+      for (const b of s.blocks) items.push({ t: 'b', cx: b.cx, top: b.top });
+    }
+    return { badge: prob.eqEnd, items: items, gripper: null, overlay: 0 };
+  }
+
+  function removing(prob, step, t) {
+    const PHASE = 0.7;   // each side's whole group lifts in about 0.7 s
+    const GRASP = 0.12;  // short approach before the lift
+    const dt = clamp(t - step.action.start, 0, 2 * PHASE);
+    const phase = dt < PHASE ? 0 : 1;
+    const tau = dt - phase * PHASE;
+    const firstSide = prob.firstSide === 'right' ? 'right' : 'left';
+    const order = firstSide === 'left' ? ['left', 'right'] : ['right', 'left'];
+
+    const oldL = leftLayout(prob.k, prob.c), newL = leftLayout(prob.k, 0);
+    const oldR = rightLayout(prob.R), newR = rightLayout(prob.R - prob.c);
+
+    // The whole removed group on each side, taken from the initial layout.
+    const leftGroup = oldL.blocks.map(function (b) { return { cx: b.cx, top: b.top }; });
+    const rightGroup = oldR.upper.slice(oldR.upper.length - prob.c).map(function (b) { return { cx: b.cx, top: b.top }; });
+
+    function sideState(side) {
+      const index = order.indexOf(side);
+      if (phase < index) return { done: false, active: false, lift: 0, dy: 0 };
+      if (phase > index) return { done: true, active: false, lift: 1, dy: 0 };
+      const u = clamp(tau / PHASE, 0, 1);
+      if (u >= 1) return { done: true, active: false, lift: 1, dy: 0 };
+      if (u <= 0) return { done: false, active: false, lift: 0, dy: 0 };
+      const grasp = GRASP / PHASE;
+      if (u <= grasp) {
+        return { done: false, active: true, lift: 0, dy: lerp(-48, 0, smooth(u / grasp)) };
+      }
+      const lift = smooth((u - grasp) / (1 - grasp));
+      // Same lift distance and timing for every group, on both clips and examples.
+      const dyEnd = -(PAN_Y + 36);
+      return { done: false, active: true, lift: lift, dy: lerp(0, dyEnd, lift) };
+    }
+    const l = sideState('left'), r = sideState('right');
+
+    function pairSurvivors(gs, us, ng, nu) {
+      const pairs = [];
+      if (gs.length <= ng.length) {
+        for (let q = 0; q < gs.length; q++) pairs.push([gs[q], ng[q]]);
+        for (let q = 0; q < us.length; q++) pairs.push([us[q], nu[nu.length - us.length + q]]);
+      } else {
+        for (let q = 0; q < ng.length; q++) pairs.push([gs[q], ng[q]]);
+        const extra = gs.slice(ng.length);
+        const offU = nu.length - extra.length;
+        for (let q = 0; q < extra.length; q++) pairs.push([extra[q], nu[offU + q]]);
+        for (let q = 0; q < us.length; q++) pairs.push([us[q], nu[q]]);
+      }
+      return pairs;
+    }
+
+    const items = [];
+    // left pan: boxes (settling into place), then the removed blocks if still there
+    for (let q = 0; q < prob.k; q++) {
+      const p = lerpPos(oldL.boxes[q], newL.boxes[q], l.lift);
+      items.push({ t: 'x', cx: p.cx, top: p.top });
+    }
+    if (!l.done) {
+      for (const b of leftGroup) items.push({ t: 'b', cx: b.cx, top: b.top + l.dy });
+    }
+    // right pan: survivors settling into place
+    const rPairs = pairSurvivors(
+      oldR.ground.slice(),
+      oldR.upper.slice(0, oldR.upper.length - prob.c),
+      newR.ground,
+      newR.upper
+    );
+    for (const [a, b] of rPairs) {
+      if (a.top !== b.top) {
+        // Blocks moving up to the top row rise first, then slide, so they do not
+        // pass through the blocks below them.
+        const py = smooth(clamp(r.lift / 0.45, 0, 1));
+        items.push({ t: 'b', cx: lerp(a.cx, b.cx, r.lift), top: lerp(a.top, b.top, py) });
+      } else {
+        const p = lerpPos(a, b, r.lift);
+        items.push({ t: 'b', cx: p.cx, top: p.top });
+      }
+    }
+    // right pan: removed blocks as one group
+    if (!r.done) {
+      for (const b of rightGroup) items.push({ t: 'b', cx: b.cx, top: b.top + r.dy });
+    }
+
+    let gripper = null;
+    if (l.active) gripper = { targets: leftGroup, dy: l.dy };
+    else if (r.active) gripper = { targets: rightGroup, dy: r.dy };
+
+    return { badge: prob.labelEq, items: items, gripper: gripper, overlay: 0 };
+  }
+
+  function splitPlan(prob) {
+    if (prob._plan) return prob._plan;
+    const n = prob.R - prob.c, g = n / prob.k;
+    const rl = rightLayout(n);
+    const meta = {};
+    const ids = [];
+    const stage0 = {};
+    rl.ground.forEach(function (b, i) {
+      const id = 'g' + i; ids.push(id);
+      stage0[id] = { cx: b.cx, top: b.top, row: 'g' };
+    });
+    rl.upper.forEach(function (b, i) {
+      const id = 'u' + i; ids.push(id);
+      stage0[id] = { cx: b.cx, top: b.top, row: 'u' };
+    });
+    const ordered = ids.slice().sort(function (ia, ib) {
+      const a = stage0[ia], b = stage0[ib];
+      if (a.cx !== b.cx) return a.cx - b.cx;
+      return a.row === b.row ? 0 : (a.row === 'g' ? -1 : 1);
+    });
+    ordered.forEach(function (id, r) {
+      meta[id] = { group: Math.floor(r / g), j: r % g, order: r };
+    });
+    const stages = [stage0];
+    for (let s = 1; s <= prob.k; s++) {
+      const prev = stages[s - 1];
+      const rem = ids.filter(function (id) { return meta[id].group >= s; });
+      const gIds = rem.filter(function (id) { return prev[id].row === 'g'; })
+        .sort(function (a, b) { return prev[a].cx - prev[b].cx; });
+      const uIds = rem.filter(function (id) { return prev[id].row === 'u'; })
+        .sort(function (a, b) { return prev[a].cx - prev[b].cx; });
+      const nRem = rem.length;
+      const ng = Math.ceil(nRem / 2), nu = Math.floor(nRem / 2);
+      const gSlots = [], uSlots = [];
+      for (let i = 0; i < ng; i++) gSlots.push({ cx: C_R + (i - (ng - 1) / 2) * PITCH, top: PAN_Y - BW, row: 'g' });
+      for (let i = 0; i < nu; i++) uSlots.push({ cx: C_R + (i - (nu - 1) / 2) * PITCH, top: PAN_Y - 2 * BW, row: 'u' });
+      const pos = {};
+      const gTake = Math.min(gIds.length, ng);
+      for (let q = 0; q < gTake; q++) pos[gIds[q]] = gSlots[q];
+      if (gIds.length > ng) {
+        const extra = gIds.slice(ng);
+        for (let q = 0; q < extra.length; q++) pos[extra[q]] = uSlots[nu - extra.length + q];
+        for (let q = 0; q < uIds.length; q++) pos[uIds[q]] = uSlots[q];
+      } else if (gIds.length < ng) {
+        const fillCount = ng - gIds.length;
+        const fillIds = uIds.slice(uIds.length - fillCount);
+        for (let q = 0; q < fillIds.length; q++) pos[fillIds[q]] = gSlots[ng - fillCount + q];
+        const rest = uIds.slice(0, uIds.length - fillCount);
+        for (let q = 0; q < rest.length; q++) pos[rest[q]] = uSlots[nu - rest.length + q];
+      } else {
+        for (let q = 0; q < uIds.length; q++) pos[uIds[q]] = uSlots[q];
+      }
+      stages.push(pos);
+    }
+    prob._plan = { g: g, meta: meta, ordered: ordered, stages: stages };
+    return prob._plan;
+  }
+
+  function panBoxPos(prob, s, j) {
+    const cnt = prob.k - s;
+    const total = cnt * XW + (cnt - 1) * GAP;
+    return { cx: C_L - total / 2 + XW / 2 + (j - s) * (XW + GAP), top: PAN_Y - XW };
+  }
+
+  function splitting(prob, step, t) {
+    const plan = splitPlan(prob);
+    const st = stationLayout(prob);
+    const q = (t - step.action.start) / prob.TG;
+    const gi = clamp(Math.floor(q), 0, prob.k - 1);
+    const pp = smooth(clamp(q - gi, 0, 1));
+    const arc = 10;
+    function travel(a, b) {
+      return {
+        cx: lerp(a.cx, b.cx, pp),
+        top: lerp(a.top, b.top, pp) - arc * Math.sin(Math.PI * pp)
+      };
+    }
+
+    const items = [];
+    // boxes already placed, boxes still waiting (kept centred), then the moving one
+    for (let j = 0; j < gi; j++) items.push({ t: 'x', cx: st[j].box.cx, top: st[j].box.top });
+    for (let j = gi + 1; j < prob.k; j++) {
+      const p = lerpPos(panBoxPos(prob, gi, j), panBoxPos(prob, gi + 1, j), pp);
+      items.push({ t: 'x', cx: p.cx, top: p.top });
+    }
+    // blocks already placed or still waiting on the right pan (kept centred)
+    for (const id of plan.ordered) {
+      const m = plan.meta[id];
+      if (m.group < gi) {
+        const slot = st[m.group].blocks[m.j];
+        items.push({ t: 'b', cx: slot.cx, top: slot.top });
+      } else if (m.group > gi) {
+        const p = lerpPos(plan.stages[gi][id], plan.stages[gi + 1][id], pp);
+        items.push({ t: 'b', cx: p.cx, top: p.top });
+      }
+    }
+    // the moving group, drawn on top
+    const bp = travel(panBoxPos(prob, gi, gi), st[gi].box);
+    items.push({ t: 'x', cx: bp.cx, top: bp.top });
+    for (const id of plan.ordered) {
+      const m = plan.meta[id];
+      if (m.group !== gi) continue;
+      const p = travel(plan.stages[gi][id], st[gi].blocks[m.j]);
+      items.push({ t: 'b', cx: p.cx, top: p.top });
+    }
+
+    return { badge: prob.eqAfterRemove, items: items, gripper: null, overlay: 0 };
+  }
+
+  function problemState(clip, p, t) {
+    const prob = clip.problems[p];
+    let rem = null, spl = null;
+    for (const st of clip.steps) {
+      if (st.problem !== p) continue;
+      if (st.kind === 'remove') rem = st;
+      if (st.kind === 'split') spl = st;
+    }
+    if (!rem || !spl) throw new Error('clip is missing remove or split step for problem ' + p);
+    if (t < rem.action.start) return initial(prob);
+    if (t < rem.action.end) return removing(prob, rem, t);
+    if (t < spl.action.start) return afterRemove(prob);
+    if (t < spl.action.end) return splitting(prob, spl, t);
+    return finalState(prob);
+  }
+
+  function stateAt(clip, t) {
+    let p = 0, overlay = 0;
+    for (const st of clip.steps) {
+      if (st.kind !== 'reset') continue;
+      const a = st.action, mid = (a.start + a.end) / 2;
+      if (t >= mid) p = st.nextProblem;
+      if (t >= a.start && t < a.end) {
+        if (t < mid) overlay = smooth((t - a.start) / (mid - a.start));
+        else overlay = 1 - smooth((t - mid) / (a.end - mid));
+      }
+    }
+    const desc = problemState(clip, p, t);
+    desc.overlay = overlay;
+    return desc;
+  }
+
+  // ---------------------------------------------------------------- public
+  let currentClip = 'lesson';
+  const stage = document.getElementById('stage');
+
+  window.useClip = function (name) {
+    if (!CLIP_DEFS[name]) throw new Error('unknown clip: ' + name);
+    currentClip = name;
+    if (pvClip) pvClip.value = name;
+    if (pvSeek) pvSeek.max = String(CLIP_DEFS[name].duration);
+  };
+
+  window.setTime = function (t) {
+    const clip = CLIP_DEFS[currentClip];
+    t = clamp(Number(t), 0, clip.duration);
+    const desc = stateAt(clip, t);
+    stage.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W +
+      '" height="' + H + '" role="img" aria-label="Balance with x boxes and unit blocks">' + sceneSvg(desc) + '</svg>';
+  };
+
+  function hashString(str) {
+    let h1 = 0x811c9dc5, h2 = 5381;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 = ((Math.imul(h2, 33) + c) >>> 0);
+    }
+    return h1.toString(16) + '-' + h2.toString(16) + '-' + str.length;
+  }
+
+  window.setTimeAndSig = function (t) {
+    window.setTime(t);
+    return hashString(stage.innerHTML);
+  };
+
+  window.getClipData = function () {
+    const out = {};
+    for (const name of Object.keys(CLIP_DEFS)) {
+      const clip = CLIP_DEFS[name];
+      const actions = [];
+      const captions = [];
+      for (const st of clip.steps) {
+        captions.push({ start: st.cue[0], end: st.cue[1], text: st.text });
+        if (st.action) actions.push({ start: st.action.start, end: st.action.end, what: st.action.what });
+      }
+      out[name] = { duration: clip.duration, actions: actions, captions: captions };
+    }
+    return out;
+  };
+
+  window.CLIP_DEFS = CLIP_DEFS;
+
+  // ---------------------------------------------------------------- preview
+  const pvClip = document.getElementById('pvClip');
+  const pvSeek = document.getElementById('pvSeek');
+  const pvTime = document.getElementById('pvTime');
+  const pvPlay = document.getElementById('pvPlay');
+  const previewOn = /[?&]preview=1/.test(location.search);
+  let pvT = 0, pvPlaying = false, pvLast = 0;
+  function pvShow() {
+    window.useClip(pvClip.value);
+    window.setTime(pvT);
+    pvSeek.value = String(pvT);
+    pvTime.textContent = pvT.toFixed(2);
+  }
+  if (previewOn) {
+    document.getElementById('previewBar').classList.add('on');
+    pvClip.addEventListener('change', function () { pvT = 0; pvShow(); });
+    pvSeek.addEventListener('input', function () { pvT = Number(pvSeek.value); pvShow(); });
+    pvPlay.addEventListener('click', function () {
+      pvPlaying = !pvPlaying;
+      pvPlay.textContent = pvPlaying ? 'Pause' : 'Play';
+      pvLast = performance.now();
+      if (pvPlaying) requestAnimationFrame(pvStep);
+    });
+    function pvStep(now) {
+      if (!pvPlaying) return;
+      const dt = Math.min(0.1, (now - pvLast) / 1000);
+      pvLast = now;
+      pvT = Math.min(CLIP_DEFS[pvClip.value].duration, pvT + dt);
+      if (pvT >= CLIP_DEFS[pvClip.value].duration) { pvPlaying = false; pvPlay.textContent = 'Play'; }
+      pvShow();
+      if (pvPlaying) requestAnimationFrame(pvStep);
+    }
+    pvShow();
+  }
+
+  window.useClip('lesson');
+  window.setTime(0);
+})();
+</script>
+</body>
+</html>

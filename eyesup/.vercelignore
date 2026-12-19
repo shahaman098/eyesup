@@ -1,0 +1,15 @@
+BRIEF.md
+FIXES.md
+README.md
+tools/
+tests/
+.scratch/
+.git*
+node_modules/
+package.json
+package-lock.json
+evidence/measure_public_videos.py
+*.pyc
+.DS_Store
+DEMO.md
+submission/

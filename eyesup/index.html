@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EyesUp: pause before the picture changes</title>
+  <meta name="description" content="EyesUp finds the moments where a caption must be read while something on screen changes, freezes the picture before the change, lets the learner finish reading, then plays the action.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div id="file-warning" class="file-warning" role="alert" hidden>
+    <p><strong>This page needs a local web server.</strong> It was opened as a file on your computer, so the browser will not let the page load its video, captions or settings.</p>
+    <p>In a terminal, go to the project folder and run:</p>
+    <pre><code>python3 -m http.server 8000</code></pre>
+    <p>Then open <code>http://localhost:8000/</code> in this browser.</p>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="EyesUp, back to top">EyesUp</a>
+    <nav aria-label="Page sections">
+      <ul class="site-nav">
+        <li><a href="#try-it">Try it</a></li>
+        <li><a href="#lesson">Lesson</a></li>
+        <li><a href="#own">Own video</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="try-it" class="section section-try" aria-labelledby="page-heading">
+      <div class="hero">
+        <h1 id="page-heading">Captioned lessons that wait for you to finish reading</h1>
+        <p class="lede">Deaf students have to read the captions and watch the lesson at the same moment. EyesUp finds where the two clash and holds the picture until you have read.</p>
+        <div id="try-controls" class="try-controls">
+          <button type="button" id="try-start" class="button primary">Try it, 1 minute</button>
+          <a class="button-link" href="#lesson" id="try-skip">Skip to the lesson</a>
+        </div>
+      </div>
+
+      <div id="try-area" class="try-area" role="region" aria-labelledby="try-heading">
+        <h2 id="try-heading">Try it first</h2>
+        <p class="lede">Two short clips, each with the same two questions about what happened on screen.</p>
+
+        <div id="try-skipped" class="try-skipped" hidden>
+          <p>Try it skipped. <button type="button" id="try-replay" class="button-link inline-button">Replay try it</button></p>
+        </div>
+
+        <div id="try-stage" class="try-stage" hidden>
+          <div id="try-status" class="status-line" role="status" aria-live="polite"></div>
+
+          <div id="try-play-area" hidden>
+            <h2 id="try-clip-heading" class="clip-heading"></h2>
+            <p id="try-clip-note" class="clip-note"></p>
+            <div id="try-player-mount" class="player-mount"></div>
+            <p id="try-transcript-wrap" class="transcript-wrap"></p>
+          </div>
+
+          <div id="try-analysis" class="analysis-panel" hidden>
+            <p id="try-analysis-text"></p>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="try-analysis-bar" aria-label="Try clip analysis progress"><div class="progress-fill" id="try-analysis-fill"></div></div>
+            <button type="button" id="try-analysis-cancel" class="button secondary">Cancel</button>
+          </div>
+
+          <div id="try-questions" class="questions-panel" hidden>
+            <h2 id="try-questions-heading" tabindex="-1"></h2>
+            <form id="try-form" novalidate>
+              <div id="try-question-list"></div>
+              <p id="try-form-error" class="field-error" role="alert" hidden></p>
+              <button type="submit" id="try-submit" class="button primary">Check answers</button>
+            </form>
+            <button type="button" id="try-exit-questions" class="button secondary small">Exit</button>
+          </div>
+
+          <div id="try-results" class="results-panel" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lesson" class="section" aria-labelledby="lesson-heading">
+      <h2 id="lesson-heading">The lesson</h2>
+      <p class="section-intro">A balance and a linear equation, shown step by step. Switch the playback mode, change the reading speed, or edit the holds. Everything below updates at once.</p>
+      <div id="lesson-workspace" class="workspace-host">
+        <p id="lesson-loading" class="status-line" role="status" aria-live="polite">Loading the lesson clip and captions.</p>
+      </div>
+      <noscript><p>EyesUp needs JavaScript to analyse the video and plan holds.</p></noscript>
+    </section>
+
+    <section id="own" class="section" aria-labelledby="own-heading">
+      <h2 id="own-heading">Use your own video</h2>
+      <p class="section-intro">Your video and captions are read in this browser and are never uploaded.</p>
+
+      <div class="own-grid">
+        <fieldset class="own-picker">
+          <legend>Choose your own files</legend>
+          <div class="field">
+            <label for="own-video">Video file (.webm, .mp4)</label>
+            <input type="file" id="own-video" accept="video/*,.webm,.mp4,.m4v,.ogv">
+          </div>
+          <div class="field">
+            <label for="own-captions">Captions file (.vtt or .srt)</label>
+            <input type="file" id="own-captions" accept=".vtt,.srt,text/vtt,text/plain">
+          </div>
+          <button type="button" id="own-load" class="button primary">Load and analyse</button>
+          <p id="own-error" class="field-error" role="alert" hidden></p>
+        </fieldset>
+
+        <div class="own-remote">
+          <h3>Or open a real captioned tutorial</h3>
+          <p class="small">These three buttons fetch a video and its captions from Wikimedia Commons. This is the only time the page uses the network. Nothing about your own video is ever sent anywhere. If a tutorial is slow or fails to load, use the built-in lesson above.</p>
+          <ul class="tutorial-list" id="tutorial-list">
+            <li>
+              <button type="button" class="button secondary tutorial-button" data-tutorial="citation">
+                <span class="tutorial-title">Citation Hunt Tool Tutorial</span>
+                <span class="tutorial-meta">Wikimedia Commons, CC BY-SA 4.0</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="button secondary tutorial-button" data-tutorial="quarry">
+                <span class="tutorial-title">Quarry Tool Tutorial for Beginners</span>
+                <span class="tutorial-meta">Wikimedia Commons, CC BY-SA 4.0</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="button secondary tutorial-button" data-tutorial="wdqs">
+                <span class="tutorial-title">WDQS Tutorial for Beginners</span>
+                <span class="tutorial-meta">Wikimedia Commons, CC BY-SA 4.0</span>
+              </button>
+            </li>
+          </ul>
+          <div id="remote-progress" class="analysis-panel" hidden>
+            <p id="remote-progress-text"></p>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="remote-progress-bar" aria-label="Tutorial loading progress"><div class="progress-fill" id="remote-progress-fill"></div></div>
+            <button type="button" id="remote-cancel" class="button secondary">Cancel</button>
+          </div>
+          <p id="remote-error" class="field-error" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <div id="own-workspace-host" class="workspace-host"></div>
+    </section>
+
+    <section id="about" class="section" aria-labelledby="about-heading">
+      <h2 id="about-heading">How it works, what we know, what we don't</h2>
+
+      <h3>How it works</h3>
+      <p>EyesUp samples the video five times a second and measures how much of the picture changed. Captions are timed as usual. For each caption, the page estimates a reading time from its word count and your reading speed. Where reading time overlaps on-screen change, EyesUp plans a freeze just before the change. The picture stays still while you read, the words highlight one at a time, then the action plays. You can always continue early, hold longer, or correct the holds yourself.</p>
+
+      <h3>What we know</h3>
+      <p>Deaf students in earlier studies looked at slides 14% of the time, against 63% for hearing students. Those two figures come from earlier work that Lasecki, Kushalnagar and Bigham (2014) cite in <a href="https://www.cs.rochester.edu/hci/pubs/pdfs/pausingPlayer_w4a.pdf" rel="noopener">Helping Students Keep Up with Real-Time Captions by Pausing and Highlighting</a>.</p>
+      <p>In that 2014 study, pausing captions raised scores by 7.3%, which was not statistically significant (10 participants). Highlighting the last word read raised scores by 14.6%, which was statistically significant (15 participants). The study simulated live lectures, where a pause puts you behind. A recording can wait. EyesUp uses both pausing and word highlighting.</p>
+      <p>W3C's Media Accessibility User Requirements asks for players that let people set a reading speed and pause to catch up (<a href="https://www.w3.org/TR/media-accessibility-reqs/" rel="noopener">Media Accessibility User Requirements</a>).</p>
+
+      <h3>Our own measurement of public videos</h3>
+      <p id="evidence-totals">Loading the measurement from <code>evidence/public-videos.json</code>.</p>
+      <p id="evidence-limits" class="small"></p>
+
+      <h3>Limits</h3>
+      <ul class="limits-list">
+        <li>No deaf student has tested EyesUp yet.</li>
+        <li>It measures any picture change, including cuts and camera moves that may not matter for a lesson.</li>
+        <li>Reading speed is an estimate from word count, not a measure of each learner.</li>
+        <li>Text inside the picture is not considered by the analysis.</li>
+        <li>Remaining seconds in the figures are modelled from the reading-speed estimate.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>EyesUp is a static page with no account and no tracking. The only network use is when you choose a Wikimedia tutorial. Built as an accessible learning tool; no deaf student has tested it yet.</p>
+  </footer>
+
+  <script src="js/engine.js" defer></script>
+  <script src="js/analyse.js" defer></script>
+  <script src="js/player.js" defer></script>
+  <script src="js/recorder.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

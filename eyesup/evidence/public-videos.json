@@ -1,0 +1,553 @@
+{
+ "measured": "2026-12-18",
+ "method": "Frames sampled every 0.5 s at 96x54 greyscale, bottom 15% ignored. A sample is active when more than 1% or 4% of pixels change by over 18 grey levels. Reading window = caption start to words/wpm, at least 0.6 s, capped at caption end. Result keys are wpm/active-pixel share.",
+ "limits": "Counts any picture change, including cuts and camera moves that may not matter. Videos chosen by title search on Wikimedia Commons, not a random sample. Shows that collisions exist, not that learning suffers.",
+ "videos": [
+  {
+   "title": "File:Boyle's Law Demonstrations.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Boyle's_Law_Demonstrations.webm",
+   "licence": "CC BY 3.0",
+   "seconds_measured": 92,
+   "captions": 31,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 40.0,
+     "conflict_seconds": 32.0,
+     "captions_with_conflict": 19
+    },
+    "160/0.04": {
+     "active_seconds": 17.0,
+     "conflict_seconds": 12.5,
+     "captions_with_conflict": 9
+    },
+    "220/0.01": {
+     "active_seconds": 40.0,
+     "conflict_seconds": 26.5,
+     "captions_with_conflict": 19
+    },
+    "220/0.04": {
+     "active_seconds": 17.0,
+     "conflict_seconds": 10.5,
+     "captions_with_conflict": 9
+    },
+    "300/0.01": {
+     "active_seconds": 40.0,
+     "conflict_seconds": 21.0,
+     "captions_with_conflict": 18
+    },
+    "300/0.04": {
+     "active_seconds": 17.0,
+     "conflict_seconds": 8.0,
+     "captions_with_conflict": 8
+    }
+   }
+  },
+  {
+   "title": "File:Citation Hunt Tool Tutorial.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Citation_Hunt_Tool_Tutorial.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 165,
+   "captions": 41,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 46.0,
+     "conflict_seconds": 29.5,
+     "captions_with_conflict": 26
+    },
+    "160/0.04": {
+     "active_seconds": 31.5,
+     "conflict_seconds": 21.0,
+     "captions_with_conflict": 20
+    },
+    "220/0.01": {
+     "active_seconds": 46.0,
+     "conflict_seconds": 21.0,
+     "captions_with_conflict": 23
+    },
+    "220/0.04": {
+     "active_seconds": 31.5,
+     "conflict_seconds": 15.5,
+     "captions_with_conflict": 19
+    },
+    "300/0.01": {
+     "active_seconds": 46.0,
+     "conflict_seconds": 16.0,
+     "captions_with_conflict": 19
+    },
+    "300/0.04": {
+     "active_seconds": 31.5,
+     "conflict_seconds": 12.5,
+     "captions_with_conflict": 16
+    }
+   }
+  },
+  {
+   "title": "File:DAReS - How to create an account for Wikibooks.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:DAReS_-_How_to_create_an_account_for_Wikibooks.webm",
+   "licence": "CC BY 3.0",
+   "seconds_measured": 92,
+   "captions": 20,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 83.5,
+     "conflict_seconds": 77.5,
+     "captions_with_conflict": 20
+    },
+    "160/0.04": {
+     "active_seconds": 31.0,
+     "conflict_seconds": 28.5,
+     "captions_with_conflict": 19
+    },
+    "220/0.01": {
+     "active_seconds": 83.5,
+     "conflict_seconds": 65.5,
+     "captions_with_conflict": 20
+    },
+    "220/0.04": {
+     "active_seconds": 31.0,
+     "conflict_seconds": 23.0,
+     "captions_with_conflict": 18
+    },
+    "300/0.01": {
+     "active_seconds": 83.5,
+     "conflict_seconds": 49.0,
+     "captions_with_conflict": 20
+    },
+    "300/0.04": {
+     "active_seconds": 31.0,
+     "conflict_seconds": 16.5,
+     "captions_with_conflict": 16
+    }
+   }
+  },
+  {
+   "title": "File:Demo Video Tutorial.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Demo_Video_Tutorial.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 200,
+   "captions": 66,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 34.5,
+     "conflict_seconds": 29.5,
+     "captions_with_conflict": 25
+    },
+    "160/0.04": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 24.5,
+     "captions_with_conflict": 23
+    },
+    "220/0.01": {
+     "active_seconds": 34.5,
+     "conflict_seconds": 25.5,
+     "captions_with_conflict": 24
+    },
+    "220/0.04": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 21.0,
+     "captions_with_conflict": 21
+    },
+    "300/0.01": {
+     "active_seconds": 34.5,
+     "conflict_seconds": 19.0,
+     "captions_with_conflict": 23
+    },
+    "300/0.04": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 16.0,
+     "captions_with_conflict": 21
+    }
+   }
+  },
+  {
+   "title": "File:Editing basics - Sandboxes.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Editing_basics_-_Sandboxes.webm",
+   "licence": "CC BY-SA 3.0",
+   "seconds_measured": 76,
+   "captions": 35,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 8.5,
+     "conflict_seconds": 8.0,
+     "captions_with_conflict": 16
+    },
+    "160/0.04": {
+     "active_seconds": 5.0,
+     "conflict_seconds": 5.0,
+     "captions_with_conflict": 10
+    },
+    "220/0.01": {
+     "active_seconds": 8.5,
+     "conflict_seconds": 7.0,
+     "captions_with_conflict": 14
+    },
+    "220/0.04": {
+     "active_seconds": 5.0,
+     "conflict_seconds": 4.5,
+     "captions_with_conflict": 9
+    },
+    "300/0.01": {
+     "active_seconds": 8.5,
+     "conflict_seconds": 5.5,
+     "captions_with_conflict": 11
+    },
+    "300/0.04": {
+     "active_seconds": 5.0,
+     "conflict_seconds": 4.0,
+     "captions_with_conflict": 8
+    }
+   }
+  },
+  {
+   "title": "File:How to save lives with CPR.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:How_to_save_lives_with_CPR.webm",
+   "licence": "CC BY-SA 3.0",
+   "seconds_measured": 107,
+   "captions": 31,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 65.0,
+     "conflict_seconds": 51.5,
+     "captions_with_conflict": 30
+    },
+    "160/0.04": {
+     "active_seconds": 41.5,
+     "conflict_seconds": 34.0,
+     "captions_with_conflict": 23
+    },
+    "220/0.01": {
+     "active_seconds": 65.0,
+     "conflict_seconds": 43.5,
+     "captions_with_conflict": 29
+    },
+    "220/0.04": {
+     "active_seconds": 41.5,
+     "conflict_seconds": 30.0,
+     "captions_with_conflict": 23
+    },
+    "300/0.01": {
+     "active_seconds": 65.0,
+     "conflict_seconds": 36.5,
+     "captions_with_conflict": 28
+    },
+    "300/0.04": {
+     "active_seconds": 41.5,
+     "conflict_seconds": 25.5,
+     "captions_with_conflict": 22
+    }
+   }
+  },
+  {
+   "title": "File:MediaWiki Translate Extenstion Tutorial 1.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:MediaWiki_Translate_Extenstion_Tutorial_1.webm",
+   "licence": "CC0",
+   "seconds_measured": 200,
+   "captions": 34,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 28.0,
+     "conflict_seconds": 19.5,
+     "captions_with_conflict": 15
+    },
+    "160/0.04": {
+     "active_seconds": 19.0,
+     "conflict_seconds": 13.0,
+     "captions_with_conflict": 13
+    },
+    "220/0.01": {
+     "active_seconds": 28.0,
+     "conflict_seconds": 16.0,
+     "captions_with_conflict": 15
+    },
+    "220/0.04": {
+     "active_seconds": 19.0,
+     "conflict_seconds": 10.5,
+     "captions_with_conflict": 13
+    },
+    "300/0.01": {
+     "active_seconds": 28.0,
+     "conflict_seconds": 11.5,
+     "captions_with_conflict": 13
+    },
+    "300/0.04": {
+     "active_seconds": 19.0,
+     "conflict_seconds": 7.5,
+     "captions_with_conflict": 10
+    }
+   }
+  },
+  {
+   "title": "File:OpenViBE signal decimation demonstration.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:OpenViBE_signal_decimation_demonstration.webm",
+   "licence": "CC BY 3.0",
+   "seconds_measured": 87,
+   "captions": 22,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 4.0,
+     "conflict_seconds": 3.0,
+     "captions_with_conflict": 4
+    },
+    "160/0.04": {
+     "active_seconds": 2.0,
+     "conflict_seconds": 1.5,
+     "captions_with_conflict": 3
+    },
+    "220/0.01": {
+     "active_seconds": 4.0,
+     "conflict_seconds": 3.0,
+     "captions_with_conflict": 4
+    },
+    "220/0.04": {
+     "active_seconds": 2.0,
+     "conflict_seconds": 1.5,
+     "captions_with_conflict": 3
+    },
+    "300/0.01": {
+     "active_seconds": 4.0,
+     "conflict_seconds": 3.0,
+     "captions_with_conflict": 4
+    },
+    "300/0.04": {
+     "active_seconds": 2.0,
+     "conflict_seconds": 1.5,
+     "captions_with_conflict": 3
+    }
+   }
+  },
+  {
+   "title": "File:PAWS Tutorial for Beginners.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:PAWS_Tutorial_for_Beginners.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 94,
+   "captions": 23,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 27.0,
+     "conflict_seconds": 21.5,
+     "captions_with_conflict": 17
+    },
+    "160/0.04": {
+     "active_seconds": 22.0,
+     "conflict_seconds": 17.0,
+     "captions_with_conflict": 15
+    },
+    "220/0.01": {
+     "active_seconds": 27.0,
+     "conflict_seconds": 17.0,
+     "captions_with_conflict": 15
+    },
+    "220/0.04": {
+     "active_seconds": 22.0,
+     "conflict_seconds": 13.5,
+     "captions_with_conflict": 13
+    },
+    "300/0.01": {
+     "active_seconds": 27.0,
+     "conflict_seconds": 12.0,
+     "captions_with_conflict": 14
+    },
+    "300/0.04": {
+     "active_seconds": 22.0,
+     "conflict_seconds": 9.5,
+     "captions_with_conflict": 11
+    }
+   }
+  },
+  {
+   "title": "File:Pageviews Analysis Tutorial for Beginners.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Pageviews_Analysis_Tutorial_for_Beginners.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 158,
+   "captions": 17,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 62.5,
+     "conflict_seconds": 37.0,
+     "captions_with_conflict": 15
+    },
+    "160/0.04": {
+     "active_seconds": 47.0,
+     "conflict_seconds": 30.0,
+     "captions_with_conflict": 14
+    },
+    "220/0.01": {
+     "active_seconds": 62.5,
+     "conflict_seconds": 33.5,
+     "captions_with_conflict": 15
+    },
+    "220/0.04": {
+     "active_seconds": 47.0,
+     "conflict_seconds": 27.0,
+     "captions_with_conflict": 14
+    },
+    "300/0.01": {
+     "active_seconds": 62.5,
+     "conflict_seconds": 29.5,
+     "captions_with_conflict": 15
+    },
+    "300/0.04": {
+     "active_seconds": 47.0,
+     "conflict_seconds": 25.0,
+     "captions_with_conflict": 14
+    }
+   }
+  },
+  {
+   "title": "File:Quarry Tool Tutorial for Beginners.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Quarry_Tool_Tutorial_for_Beginners.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 88,
+   "captions": 24,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 22.0,
+     "captions_with_conflict": 15
+    },
+    "160/0.04": {
+     "active_seconds": 21.0,
+     "conflict_seconds": 15.0,
+     "captions_with_conflict": 13
+    },
+    "220/0.01": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 17.0,
+     "captions_with_conflict": 15
+    },
+    "220/0.04": {
+     "active_seconds": 21.0,
+     "conflict_seconds": 10.5,
+     "captions_with_conflict": 11
+    },
+    "300/0.01": {
+     "active_seconds": 29.5,
+     "conflict_seconds": 11.0,
+     "captions_with_conflict": 12
+    },
+    "300/0.04": {
+     "active_seconds": 21.0,
+     "conflict_seconds": 6.5,
+     "captions_with_conflict": 8
+    }
+   }
+  },
+  {
+   "title": "File:WDQS Tutorial for Beginners.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:WDQS_Tutorial_for_Beginners.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 155,
+   "captions": 42,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 47.5,
+     "conflict_seconds": 40.0,
+     "captions_with_conflict": 30
+    },
+    "160/0.04": {
+     "active_seconds": 35.0,
+     "conflict_seconds": 29.5,
+     "captions_with_conflict": 25
+    },
+    "220/0.01": {
+     "active_seconds": 47.5,
+     "conflict_seconds": 33.5,
+     "captions_with_conflict": 29
+    },
+    "220/0.04": {
+     "active_seconds": 35.0,
+     "conflict_seconds": 24.0,
+     "captions_with_conflict": 24
+    },
+    "300/0.01": {
+     "active_seconds": 47.5,
+     "conflict_seconds": 27.0,
+     "captions_with_conflict": 28
+    },
+    "300/0.04": {
+     "active_seconds": 35.0,
+     "conflict_seconds": 19.0,
+     "captions_with_conflict": 23
+    }
+   }
+  },
+  {
+   "title": "File:Wikidata Editing with OpenRefine - Part 1.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Wikidata_Editing_with_OpenRefine_-_Part_1.webm",
+   "licence": "CC BY 4.0",
+   "seconds_measured": 200,
+   "captions": 69,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 24.5,
+     "conflict_seconds": 17.0,
+     "captions_with_conflict": 23
+    },
+    "160/0.04": {
+     "active_seconds": 17.5,
+     "conflict_seconds": 11.5,
+     "captions_with_conflict": 17
+    },
+    "220/0.01": {
+     "active_seconds": 24.5,
+     "conflict_seconds": 14.0,
+     "captions_with_conflict": 20
+    },
+    "220/0.04": {
+     "active_seconds": 17.5,
+     "conflict_seconds": 9.0,
+     "captions_with_conflict": 14
+    },
+    "300/0.01": {
+     "active_seconds": 24.5,
+     "conflict_seconds": 10.0,
+     "captions_with_conflict": 16
+    },
+    "300/0.04": {
+     "active_seconds": 17.5,
+     "conflict_seconds": 6.0,
+     "captions_with_conflict": 10
+    }
+   }
+  },
+  {
+   "title": "File:Wikipedia Content Translation Tool Tutorial.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Wikipedia_Content_Translation_Tool_Tutorial.webm",
+   "licence": "CC BY-SA 4.0",
+   "seconds_measured": 128,
+   "captions": 34,
+   "results": {
+    "160/0.01": {
+     "active_seconds": 45.0,
+     "conflict_seconds": 36.5,
+     "captions_with_conflict": 24
+    },
+    "160/0.04": {
+     "active_seconds": 38.5,
+     "conflict_seconds": 33.0,
+     "captions_with_conflict": 23
+    },
+    "220/0.01": {
+     "active_seconds": 45.0,
+     "conflict_seconds": 29.0,
+     "captions_with_conflict": 24
+    },
+    "220/0.04": {
+     "active_seconds": 38.5,
+     "conflict_seconds": 26.5,
+     "captions_with_conflict": 23
+    },
+    "300/0.01": {
+     "active_seconds": 45.0,
+     "conflict_seconds": 22.0,
+     "captions_with_conflict": 24
+    },
+    "300/0.04": {
+     "active_seconds": 38.5,
+     "conflict_seconds": 20.0,
+     "captions_with_conflict": 23
+    }
+   }
+  }
+ ]
+}
