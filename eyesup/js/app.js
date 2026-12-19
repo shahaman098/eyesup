@@ -608,7 +608,8 @@
     var rows = [
       { key: 'conflict', label: 'Seconds looking in two places (modelled)' },
       { key: 'stops', label: 'Number of stops' },
-      { key: 'added', label: 'Added time' }
+      { key: 'added', label: 'Added time' },
+      { key: 'readWait', label: 'Added time if you read only while paused' }
     ];
     rows.forEach(function (r) {
       var tr = el('tr');
@@ -1041,9 +1042,10 @@
     var vals = {
       conflict: [fmt1(f.original.conflict), fmt1(f.every.conflict), fmt1(f.eyesup.conflict)],
       stops: [String(f.original.stops), String(f.every.stops), String(f.eyesup.stops)],
-      added: [fmt1(f.original.added), fmt1(f.every.added), fmt1(f.eyesup.added)]
+      added: [fmt1(f.original.added), fmt1(f.every.added), fmt1(f.eyesup.added)],
+      readWait: ['No pauses', fmt1(f.every.readDuringPause), fmt1(f.eyesup.added)]
     };
-    var keys = ['conflict', 'stops', 'added'];
+    var keys = ['conflict', 'stops', 'added', 'readWait'];
     for (var k = 0; k < keys.length; k += 1) {
       var cells = this.figCells[keys[k]];
       for (var i = 0; i < 3; i += 1) cells[i].textContent = vals[keys[k]][i];
@@ -1072,7 +1074,7 @@
   Workspace.prototype._updateActiveColumn = function () {
     this._updateModeNote();
     var idx = this.mode === 'original' ? 0 : this.mode === 'every' ? 1 : 2;
-    var keys = ['conflict', 'stops', 'added'];
+    var keys = ['conflict', 'stops', 'added', 'readWait'];
     for (var c = 0; c < 3; c += 1) {
       if (this.colHeads[c]) this.colHeads[c].classList.toggle('is-active-col', c === idx);
     }
